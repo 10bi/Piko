@@ -1,0 +1,10 @@
+{
+  "name": "piko",
+  "version": "1.0.0",
+  "private": true,
+  "description": "IP-grouped chat using Vercel Functions and Neon PostgreSQL.",
+  "engines": { "node": ">=20" },
+  "scripts": { "dev": "vercel dev" },
+  "dependencies": { "@neondatabase/serverless": "^1.0.2" },
+  "devDependencies": { "vercel": "^50.0.0" }
+}
