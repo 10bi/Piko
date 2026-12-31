@@ -6,6 +6,7 @@ const state = {
   lastGroupMessageId: "0",
   lastDirectMessageId: "0",
   polling: false,
+  sendingMessage: false,
   pollingTimer: null,
   pollingInterval: 2000
 };
@@ -275,6 +276,9 @@ async function joinPiko(event) {
 
 async function sendMessage(event) {
   event.preventDefault();
+
+  if (state.sendingMessage) return;
+
   elements.messageError.textContent = "";
   const message = elements.messageInput.value.trim();
   if (!message) return;
@@ -282,6 +286,10 @@ async function sendMessage(event) {
   const recipientSessionId = state.activeConversation.type === "direct"
     ? state.activeConversation.sessionId
     : null;
+  const sendButton = elements.messageForm.querySelector('button[type="submit"]');
+
+  state.sendingMessage = true;
+  sendButton.disabled = true;
 
   try {
     await apiRequest("/api/send-message", {
@@ -292,6 +300,9 @@ async function sendMessage(event) {
     await loadMessages();
   } catch (error) {
     showMessageError(error);
+  } finally {
+    state.sendingMessage = false;
+    sendButton.disabled = false;
   }
 }
 
