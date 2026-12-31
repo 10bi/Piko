@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101522">
+  <meta name="description" content="Piko is a lightweight chat space for people using the same public network.">
+  <title>Piko — Chat nearby</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/app.js" defer></script>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Piko home"><span class="brand-mark">p</span><span>Piko</span></a>
+      <div class="network-status"><span class="status-dot"></span><span id="connectionStatus">Connecting</span></div>
+    </header>
+
+    <section class="welcome-panel" id="welcomePanel">
+      <div class="welcome-copy">
+        <span class="eyebrow">A little closer, a little quicker</span>
+        <h1>Good conversations<br><span>start nearby.</span></h1>
+        <p>Join the Piko room for people sharing your public network. Choose a name and say hello.</p>
+      </div>
+      <form class="join-form" id="joinForm">
+        <label for="displayName">Your display name</label>
+        <div class="join-controls">
+          <input id="displayName" name="displayName" maxlength="32" minlength="2" placeholder="e.g. Alex" autocomplete="nickname" required>
+          <button type="submit">Join Piko <span aria-hidden="true">→</span></button>
+        </div>
+        <p class="form-note" id="joinError" role="alert"></p>
+      </form>
+    </section>
+
+    <section class="chat-layout hidden" id="chatLayout" aria-label="Piko chat">
+      <aside class="sidebar">
+        <div class="sidebar-heading">
+          <div><span class="eyebrow">Your space</span><h2>People nearby</h2></div>
+          <span class="people-count" id="peopleCount">0</span>
+        </div>
+        <p class="sidebar-note">People who have opened Piko on the same public network.</p>
+        <div class="people-list" id="peopleList"></div>
+        <div class="privacy-note"><span aria-hidden="true">ⓘ</span><p>Only people who join Piko appear here. A shared IP does not prove identity.</p></div>
+      </aside>
+
+      <section class="conversation">
+        <header class="conversation-header">
+          <div class="conversation-avatar" id="conversationAvatar">#</div>
+          <div><h2 id="conversationTitle">Network room</h2><p id="conversationSubtitle">A shared conversation</p></div>
+          <span class="room-label" id="conversationType">GROUP</span>
+        </header>
+        <div class="messages" id="messages" aria-live="polite">
+          <div class="empty-state"><span class="empty-icon">✳</span><h3>Make the first move</h3><p>Your conversation starts here.</p></div>
+        </div>
+        <form class="composer" id="messageForm">
+          <input id="messageInput" maxlength="2000" placeholder="Write a message..." autocomplete="off" aria-label="Message" required>
+          <button type="submit" aria-label="Send message">Send <span aria-hidden="true">↗</span></button>
+        </form>
+        <p class="composer-error" id="messageError" role="alert"></p>
+      </section>
+    </section>
+
+    <footer class="footer"><span>PIKO / A SMALLER WORLD</span><span>Built for conversations.</span></footer>
+  </main>
+</body>
+</html>
