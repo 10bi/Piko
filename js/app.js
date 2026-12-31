@@ -6,7 +6,8 @@ const state = {
   lastGroupMessageId: "0",
   lastDirectMessageId: "0",
   polling: false,
-  pollingTimer: null
+  pollingTimer: null,
+  pollingInterval: 2000
 };
 
 const elements = {
@@ -184,7 +185,7 @@ async function loadPeople() {
 }
 
 async function loadMessages(initial = false) {
-  const conversation = state.activeConversation;
+  const conversation = { ...state.activeConversation };
   const isGroup = conversation.type === "group";
   const query = new URLSearchParams({
     after: isGroup ? state.lastGroupMessageId : state.lastDirectMessageId
@@ -192,6 +193,12 @@ async function loadMessages(initial = false) {
   if (!isGroup) query.set("with", conversation.sessionId);
 
   const payload = await apiRequest("/api/messages?" + query.toString());
+
+  const isStillActive = state.activeConversation.type === conversation.type
+    && state.activeConversation.sessionId === conversation.sessionId;
+
+  if (!isStillActive) return;
+
   for (const message of payload.messages || []) {
     renderMessage(message);
     if (isGroup) state.lastGroupMessageId = message.id;
@@ -206,13 +213,26 @@ async function poll() {
   state.polling = true;
 
   try {
-    await apiRequest("/api/heartbeat", { method: "POST" });
-    await loadPeople();
-    await loadMessages();
-    setConnectionStatus(true);
-  } catch (error) {
-    setConnectionStatus(false);
-    console.error("Piko polling failed:", error);
+    try {
+      await apiRequest("/api/heartbeat", { method: "POST" });
+      setConnectionStatus(true);
+    } catch (error) {
+      setConnectionStatus(false);
+      console.error("Piko heartbeat failed:", error);
+    }
+
+    try {
+      await loadPeople();
+    } catch (error) {
+      console.error("Piko participant refresh failed:", error);
+    }
+
+    try {
+      await loadMessages();
+    } catch (error) {
+      setConnectionStatus(false);
+      console.error("Piko message refresh failed:", error);
+    }
   } finally {
     state.polling = false;
   }
@@ -221,8 +241,16 @@ async function poll() {
 function startPolling() {
   if (state.pollingTimer) window.clearInterval(state.pollingTimer);
   poll();
-  state.pollingTimer = window.setInterval(poll, 3000);
+  state.pollingTimer = window.setInterval(poll, state.pollingInterval);
 }
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && state.sessionId) poll();
+});
+
+window.addEventListener("focus", () => {
+  if (state.sessionId) poll();
+});
 
 async function joinPiko(event) {
   event.preventDefault();
